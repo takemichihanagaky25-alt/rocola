@@ -39,3 +39,155 @@
     overflow: auto;
   }
 }
+
+/* ── MODE SELECTION SCREEN ────────────────────────── */
+.select-screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3rem;
+  padding: 2rem;
+  background: radial-gradient(ellipse at center, #0f1a14 0%, #0a0a0a 70%);
+}
+
+.select-logo {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.select-logo svg {
+  color: var(--primary-color);
+  filter: drop-shadow(0 0 14px rgba(0,255,204,0.7));
+  animation: pulse-icon 2.5s ease-in-out infinite;
+}
+
+.select-logo h1 {
+  font-size: 3rem;
+  color: var(--primary-color);
+  text-shadow: var(--glow-primary);
+  letter-spacing: 1px;
+}
+
+.select-logo p {
+  color: var(--text-muted);
+  font-size: 1.1rem;
+}
+
+.select-buttons {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.mode-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 2.5rem 3rem;
+  border-radius: 20px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  min-width: 220px;
+  background: var(--surface-color);
+}
+
+.mode-btn:hover {
+  transform: translateY(-6px);
+}
+
+.tv-btn {
+  border-color: rgba(0, 255, 204, 0.3);
+}
+
+.tv-btn svg {
+  color: var(--primary-color);
+}
+
+.tv-btn:hover {
+  border-color: var(--primary-color);
+  box-shadow: var(--glow-primary);
+}
+
+.cliente-btn {
+  border-color: rgba(255, 0, 127, 0.3);
+}
+
+.cliente-btn svg {
+  color: var(--secondary-color);
+}
+
+.cliente-btn:hover {
+  border-color: var(--secondary-color);
+  box-shadow: var(--glow-secondary);
+}
+
+.mode-btn-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--text-color);
+}
+
+.mode-btn-desc {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* ── BADGES ────────────────────────────────────────── */
+.mode-badge {
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 20px;
+  vertical-align: middle;
+}
+
+.tv-badge {
+  background: rgba(0, 255, 204, 0.15);
+  color: var(--primary-color);
+  border: 1px solid rgba(0, 255, 204, 0.3);
+}
+
+.cliente-badge {
+  background: rgba(255, 0, 127, 0.15);
+  color: var(--secondary-color);
+  border: 1px solid rgba(255, 0, 127, 0.3);
+}
+
+/* ── BACK BUTTON ───────────────────────────────────── */
+.back-btn {
+  position: absolute;
+  left: 1.5rem;
+  top: 1.5rem;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: var(--text-muted);
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.back-btn:hover {
+  background: rgba(255,255,255,0.13);
+  color: var(--text-color);
+}
+
+.header {
+  position: relative;
+}
+
+/* ── ANIMATION ─────────────────────────────────────── */
+@keyframes pulse-icon {
+  0%, 100% { filter: drop-shadow(0 0 10px rgba(0,255,204,0.5)); }
+  50%       { filter: drop-shadow(0 0 22px rgba(0,255,204,0.9)); }
+}
