@@ -23,6 +23,7 @@ export default function Player({ currentSong, onEnd }) {
           videoId={currentSong.video_id} 
           opts={opts} 
           onEnd={handleEnd}
+          onError={handleEnd}
         />
       ) : (
         <div style={{ height: '390px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)' }}>
