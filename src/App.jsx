@@ -3,11 +3,13 @@ import { Music, Tv, Smartphone } from 'lucide-react'
 import Search from './components/Search'
 import Player from './components/Player'
 import QueueList from './components/QueueList'
+import TvLogin from './components/TvLogin'
 import { supabase } from './supabaseClient'
 import './App.css'
 
 function App() {
   const [mode, setMode] = useState(null); // null = pantalla inicio, 'tv', 'cliente'
+  const [tvAuthenticated, setTvAuthenticated] = useState(false); // login TV
   const [queue, setQueue] = useState([]);
   const [currentSong, setCurrentSong] = useState(null);
 
@@ -88,7 +90,7 @@ function App() {
           <p>Selecciona cómo deseas continuar</p>
         </div>
         <div className="select-buttons">
-          <button className="mode-btn tv-btn" onClick={() => setMode('tv')}>
+          <button className="mode-btn tv-btn" onClick={() => { setTvAuthenticated(false); setMode('tv'); }}>
             <Tv size={48} />
             <span className="mode-btn-title">Modo TV</span>
             <span className="mode-btn-desc">Pantalla principal del local</span>
@@ -105,10 +107,15 @@ function App() {
 
   // ── MODO TV ────────────────────────────────────────────────────────
   if (mode === 'tv') {
+    // Mostrar login si aún no está autenticado
+    if (!tvAuthenticated) {
+      return <TvLogin onSuccess={() => setTvAuthenticated(true)} />;
+    }
+
     return (
       <div className="app-container">
         <header className="header">
-          <button className="back-btn" onClick={() => setMode(null)}>← Volver</button>
+          <button className="back-btn" onClick={() => { setTvAuthenticated(false); setMode(null); }}>← Volver</button>
           <h1>
             <Music size={40} />
             Rocola Billar <span className="mode-badge tv-badge">📺 Pantalla Principal</span>
