@@ -38,6 +38,7 @@ function App() {
   useEffect(() => {
     fetchQueue();
 
+    // ── Realtime: se dispara si Supabase Realtime está habilitado en la tabla
     const subscription = supabase
       .channel('queue_changes')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'queue' }, () => {
@@ -45,8 +46,12 @@ function App() {
       })
       .subscribe();
 
+    // ── Polling de respaldo: actualiza cada 3 segundos sin importar el realtime
+    const pollInterval = setInterval(fetchQueue, 3000);
+
     return () => {
       supabase.removeChannel(subscription);
+      clearInterval(pollInterval);
     };
   }, []);
 
