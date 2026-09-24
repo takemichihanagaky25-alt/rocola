@@ -5,33 +5,44 @@
   align-items: center;
   justify-content: center;
   padding: 2rem;
-  background: radial-gradient(ellipse at 40% 60%, #0d1f1a 0%, #0a0a0a 70%);
 }
 
 .tv-login-card {
-  background: var(--surface-color);
-  border: 1px solid rgba(0, 255, 204, 0.2);
-  border-radius: 24px;
+  background: var(--glass);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1.5px solid var(--glass-border);
+  border-radius: var(--radius-xl);
   padding: 3rem 2.5rem;
   width: 100%;
-  max-width: 400px;
+  max-width: 420px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
-  box-shadow: 0 0 40px rgba(0, 255, 204, 0.08), 0 20px 60px rgba(0, 0, 0, 0.6);
-  animation: fadeInUp 0.35s ease both;
+  gap: 1.1rem;
+  box-shadow: var(--shadow-float), 0 0 60px rgba(124,58,237,0.1);
+  animation: fadeInUp 0.4s cubic-bezier(0.34,1.56,0.64,1) both;
+  position: relative;
+  overflow: hidden;
 }
 
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(24px); }
-  to   { opacity: 1; transform: translateY(0); }
+/* Decorative gradient top bar */
+.tv-login-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary), var(--accent), var(--gold));
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
 }
 
 /* shake en contraseña incorrecta */
 .shake {
   animation: shake 0.45s ease;
 }
+
 @keyframes shake {
   0%, 100% { transform: translateX(0); }
   20%       { transform: translateX(-10px); }
@@ -40,37 +51,53 @@
   80%       { transform: translateX(7px); }
 }
 
+/* ── ICON ────────────────────────────────────────────────── */
 .tv-login-icon {
-  width: 90px;
-  height: 90px;
-  border-radius: 50%;
+  width: 88px;
+  height: 88px;
+  border-radius: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 255, 204, 0.08);
-  border: 2px solid rgba(0, 255, 204, 0.25);
-  color: var(--primary-color);
-  filter: drop-shadow(0 0 12px rgba(0, 255, 204, 0.5));
-  margin-bottom: 0.5rem;
+  background: linear-gradient(135deg, rgba(124,58,237,0.25), rgba(167,139,250,0.12));
+  border: 1.5px solid rgba(167,139,250,0.3);
+  color: var(--primary);
+  box-shadow: 0 0 30px rgba(124,58,237,0.2);
+  margin-bottom: 0.4rem;
+  animation: pulseGlow 3s ease-in-out infinite;
+  position: relative;
 }
 
+.tv-login-icon::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 28px;
+  border: 1px solid rgba(167,139,250,0.15);
+}
+
+/* ── TITLES ──────────────────────────────────────────────── */
 .tv-login-title {
-  font-size: 1.8rem;
-  font-weight: 700;
-  color: var(--primary-color);
-  text-shadow: var(--glow-primary);
+  font-family: var(--font-head);
+  font-size: 1.9rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--primary) 30%, var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   margin: 0;
+  letter-spacing: -0.5px;
 }
 
 .tv-login-sub {
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   color: var(--text-muted);
   text-align: center;
-  margin: 0;
-  margin-bottom: 0.5rem;
+  margin: 0 0 0.5rem;
+  line-height: 1.5;
 }
 
-/* ── FORM ──────────────────────────────────────────────────── */
+/* ── FORM ────────────────────────────────────────────────── */
 .tv-login-form {
   width: 100%;
   display: flex;
@@ -86,77 +113,112 @@
 
 .tv-login-input-icon {
   position: absolute;
-  left: 14px;
-  color: var(--text-muted);
+  left: 15px;
+  color: var(--text-dim);
   pointer-events: none;
+  transition: color 0.2s;
+}
+
+.tv-login-input-wrap:focus-within .tv-login-input-icon {
+  color: var(--primary);
 }
 
 .tv-login-input {
   width: 100%;
-  padding: 14px 44px 14px 40px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 12px;
-  color: var(--text-color);
+  padding: 15px 48px 15px 44px;
+  background: rgba(255,255,255,0.04);
+  border: 1.5px solid rgba(255,255,255,0.08);
+  border-radius: var(--radius);
+  color: var(--text);
   font-size: 1rem;
-  font-family: inherit;
+  font-family: var(--font-body);
   outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
   box-sizing: border-box;
+  letter-spacing: 0.3px;
+}
+
+.tv-login-input::placeholder {
+  color: var(--text-dim);
 }
 
 .tv-login-input:focus {
-  border-color: var(--primary-color);
-  box-shadow: 0 0 0 3px rgba(0, 255, 204, 0.15);
+  border-color: var(--primary);
+  background: rgba(167,139,250,0.05);
+  box-shadow: 0 0 0 4px rgba(167,139,250,0.12), var(--glow-primary);
 }
 
 .tv-login-input.input-error {
-  border-color: #ff4d6d;
-  box-shadow: 0 0 0 3px rgba(255, 77, 109, 0.15);
+  border-color: var(--danger);
+  box-shadow: 0 0 0 4px rgba(244,63,94,0.12);
 }
 
 .tv-login-eye {
   position: absolute;
-  right: 12px;
+  right: 14px;
   background: none;
   border: none;
-  color: var(--text-muted);
+  color: var(--text-dim);
   cursor: pointer;
   padding: 4px;
   display: flex;
   align-items: center;
   transition: color 0.2s;
 }
+
 .tv-login-eye:hover {
-  color: var(--text-color);
+  color: var(--primary);
 }
 
 .tv-login-error {
-  color: #ff4d6d;
-  font-size: 0.85rem;
+  color: var(--danger);
+  font-size: 0.83rem;
   text-align: center;
   margin: -0.25rem 0 0;
   animation: fadeInUp 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 }
 
+.tv-login-error::before {
+  content: '✕';
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
+/* ── SUBMIT BUTTON ───────────────────────────────────────── */
 .tv-login-btn {
   width: 100%;
-  padding: 14px;
-  background: linear-gradient(135deg, var(--primary-color), #00b38a);
+  padding: 15px;
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary));
   border: none;
-  border-radius: 12px;
-  color: #0a0a0a;
+  border-radius: var(--radius);
+  color: #fff;
   font-size: 1rem;
   font-weight: 700;
-  font-family: inherit;
+  font-family: var(--font-head);
   cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
   margin-top: 0.25rem;
+  letter-spacing: 0.3px;
+  position: relative;
+  overflow: hidden;
+}
+
+.tv-login-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+  border-radius: inherit;
 }
 
 .tv-login-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0, 255, 204, 0.35);
+  box-shadow: 0 8px 24px rgba(124,58,237,0.45), var(--glow-primary);
+  filter: brightness(1.1);
 }
 
 .tv-login-btn:active {

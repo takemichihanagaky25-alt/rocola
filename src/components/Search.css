@@ -1,79 +1,153 @@
+/* ── SEARCH CONTAINER ───────────────────────────────── */
 .search-container {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.4rem;
 }
 
+/* ── SEARCH FORM ────────────────────────────────────── */
 .search-form {
   display: flex;
   gap: 10px;
+  position: relative;
+}
+
+.search-input-wrap {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-input-icon {
+  position: absolute;
+  left: 16px;
+  color: var(--text-dim);
+  pointer-events: none;
+  transition: color 0.2s;
+}
+
+.search-input-wrap:focus-within .search-input-icon {
+  color: var(--accent);
 }
 
 .search-input {
-  flex: 1;
-  padding: 12px 20px;
-  border-radius: var(--border-radius);
-  background-color: var(--bg-color);
-  color: var(--text-color);
-  font-size: 1rem;
-  border: 1px solid rgba(0, 255, 204, 0.2);
-  transition: all 0.3s ease;
+  width: 100%;
+  padding: 14px 16px 14px 46px;
+  border-radius: var(--radius);
+  background: rgba(255,255,255,0.04);
+  border: 1.5px solid rgba(255,255,255,0.08);
+  color: var(--text);
+  font-size: 0.97rem;
+  font-family: var(--font-body);
+  transition: all 0.25s ease;
+  letter-spacing: 0.2px;
+}
+
+.search-input::placeholder {
+  color: var(--text-dim);
 }
 
 .search-input:focus {
-  border-color: var(--primary-color);
-  box-shadow: var(--glow-primary);
+  border-color: var(--accent);
+  background: rgba(34,211,238,0.04);
+  box-shadow: 0 0 0 4px rgba(34,211,238,0.10), var(--glow-accent);
 }
 
 .search-button {
-  background-color: var(--primary-color);
-  color: var(--bg-color);
-  width: 50px;
-  border-radius: var(--border-radius);
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+  color: #fff;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius);
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.3s ease;
+  flex-shrink: 0;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 14px rgba(124,58,237,0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.search-button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.12), transparent);
 }
 
 .search-button:hover:not(:disabled) {
-  box-shadow: var(--glow-primary);
-  transform: scale(1.05);
+  transform: scale(1.06);
+  box-shadow: 0 6px 20px rgba(124,58,237,0.5), var(--glow-primary);
+  filter: brightness(1.1);
+}
+
+.search-button:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .search-button:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
+/* ── LOADING ────────────────────────────────────────── */
+.loading-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.loading-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2.5px solid rgba(167,139,250,0.2);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+/* ── RESULTS ────────────────────────────────────────── */
 .search-results {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  max-height: 400px;
+  gap: 8px;
+  max-height: 420px;
   overflow-y: auto;
-  padding-right: 5px;
+  padding-right: 4px;
 }
 
 .result-item {
   display: flex;
   align-items: center;
-  gap: 15px;
-  background-color: rgba(255, 255, 255, 0.05);
-  padding: 10px;
-  border-radius: var(--border-radius);
-  transition: background-color 0.2s ease;
+  gap: 14px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.06);
+  padding: 12px;
+  border-radius: var(--radius);
+  transition: all 0.22s ease;
+  cursor: default;
+  animation: fadeInUp 0.3s ease both;
 }
 
 .result-item:hover {
-  background-color: rgba(255, 255, 255, 0.1);
+  background: rgba(167,139,250,0.07);
+  border-color: rgba(167,139,250,0.2);
+  transform: translateX(3px);
 }
 
 .result-thumb {
-  width: 90px;
-  height: 68px;
+  width: 88px;
+  height: 66px;
   object-fit: cover;
-  border-radius: 6px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
 }
 
 .result-info {
@@ -82,42 +156,109 @@
   flex-direction: column;
   gap: 4px;
   overflow: hidden;
+  min-width: 0;
 }
 
 .result-info h4 {
-  font-size: 0.95rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text);
+  font-family: var(--font-head);
+}
+
+.result-info p {
+  font-size: 0.78rem;
+  color: var(--text-muted);
   margin: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.result-info p {
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  margin: 0;
-}
-
+/* ── ADD BUTTON ─────────────────────────────────────── */
 .add-button {
-  background-color: rgba(0, 255, 204, 0.1);
-  color: var(--primary-color);
-  width: 40px;
-  height: 40px;
+  background: rgba(34,211,238,0.08);
+  border: 1.5px solid rgba(34,211,238,0.2);
+  color: var(--accent);
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s ease;
+  flex-shrink: 0;
+  transition: all 0.22s ease;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
 }
 
 .add-button:hover {
-  background-color: var(--primary-color);
-  color: var(--bg-color);
-  box-shadow: var(--glow-primary);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+  box-shadow: 0 0 16px rgba(34,211,238,0.45), var(--glow-accent);
+  transform: scale(1.12) rotate(90deg);
 }
 
-.loading-text {
+.add-button:active {
+  transform: scale(0.95) rotate(90deg);
+}
+
+/* ── EMPTY STATE ────────────────────────────────────── */
+.search-empty {
   text-align: center;
-  color: var(--primary-color);
-  padding: 20px;
+  padding: 32px 16px;
+  color: var(--text-dim);
+  font-size: 0.88rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.search-empty-icon {
+  font-size: 2.2rem;
+  opacity: 0.4;
+}
+
+/* ── ERROR BANNER ───────────────────────────────────── */
+.search-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  background: rgba(244, 63, 94, 0.08);
+  border: 1px solid rgba(244, 63, 94, 0.3);
+  border-radius: var(--radius);
+  color: #f43f5e;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  animation: fadeInUp 0.3s ease;
+}
+
+.search-error svg {
+  flex-shrink: 0;
+  opacity: 0.9;
+}
+
+/* ── ADD BUTTON: ADDED STATE ────────────────────────── */
+.add-button.added {
+  background: rgba(34, 197, 94, 0.12);
+  border-color: rgba(34, 197, 94, 0.3);
+  color: #22c55e;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: default;
+  transform: none !important;
+}
+
+.add-button.added:hover {
+  background: rgba(34, 197, 94, 0.15);
+  border-color: rgba(34, 197, 94, 0.4);
+  color: #22c55e;
+  box-shadow: none;
+  transform: none;
 }

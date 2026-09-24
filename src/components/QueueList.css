@@ -1,61 +1,173 @@
+/* ── QUEUE CONTAINER ────────────────────────────────── */
 .queue-container {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  max-height: 500px;
+  gap: 8px;
+  max-height: 520px;
   overflow-y: auto;
-  padding-right: 5px;
+  padding-right: 4px;
 }
 
-.empty-text {
-  color: var(--text-muted);
+/* ── EMPTY STATE ────────────────────────────────────── */
+.queue-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 40px 16px;
+  color: var(--text-dim);
+}
+
+.queue-empty-icon {
+  font-size: 2.4rem;
+  opacity: 0.35;
+}
+
+.queue-empty p {
+  font-size: 0.87rem;
   text-align: center;
-  padding: 20px;
 }
 
+/* ── QUEUE ITEM ─────────────────────────────────────── */
 .queue-item {
   display: flex;
   align-items: center;
-  gap: 15px;
-  background-color: rgba(255, 255, 255, 0.05);
-  padding: 10px;
-  border-radius: var(--border-radius);
-  transition: all 0.3s ease;
+  gap: 14px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.06);
+  padding: 11px 14px 11px 11px;
+  border-radius: var(--radius);
+  transition: all 0.25s ease;
+  position: relative;
+  overflow: hidden;
+  animation: fadeInUp 0.3s ease both;
 }
 
+.queue-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  border-radius: 3px 0 0 3px;
+  background: transparent;
+  transition: background 0.25s;
+}
+
+.queue-item:hover {
+  background: rgba(255,255,255,0.07);
+  border-color: rgba(255,255,255,0.1);
+}
+
+/* ── PLAYING (first item) ───────────────────────────── */
 .queue-item.playing {
-  background-color: rgba(0, 255, 204, 0.1);
-  border: 1px solid rgba(0, 255, 204, 0.3);
-  box-shadow: 0 0 10px rgba(0, 255, 204, 0.1);
+  background: linear-gradient(135deg, rgba(251,191,36,0.08), rgba(251,191,36,0.04));
+  border-color: rgba(251,191,36,0.25);
+  box-shadow: 0 0 20px rgba(251,191,36,0.06);
 }
 
+.queue-item.playing::before {
+  background: linear-gradient(180deg, var(--gold), rgba(251,191,36,0.4));
+  box-shadow: 0 0 8px var(--gold-glow);
+}
+
+/* ── POSITION BADGE ─────────────────────────────────── */
+.queue-pos {
+  font-family: var(--font-head);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-dim);
+  min-width: 20px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.queue-item.playing .queue-pos {
+  color: var(--gold);
+}
+
+/* ── THUMBNAIL ──────────────────────────────────────── */
 .queue-thumb {
-  width: 80px;
-  height: 60px;
+  width: 76px;
+  height: 57px;
   object-fit: cover;
-  border-radius: 6px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+  transition: transform 0.2s ease;
 }
 
+.queue-item:hover .queue-thumb {
+  transform: scale(1.04);
+}
+
+.queue-item.playing .queue-thumb {
+  box-shadow: 0 4px 16px rgba(251,191,36,0.2);
+}
+
+/* ── INFO ───────────────────────────────────────────── */
 .queue-info {
   flex: 1;
   display: flex;
   flex-direction: column;
   gap: 5px;
+  overflow: hidden;
+  min-width: 0;
 }
 
 .queue-info h4 {
-  font-size: 0.95rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-family: var(--font-head);
   margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text);
 }
 
+.queue-item.playing .queue-info h4 {
+  color: var(--gold);
+}
+
+/* ── PLAYING BADGE ──────────────────────────────────── */
 .playing-badge {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font-size: 0.75rem;
-  color: var(--primary-color);
-  background-color: rgba(0, 255, 204, 0.1);
-  padding: 2px 8px;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--gold);
+  background: rgba(251,191,36,0.12);
+  border: 1px solid rgba(251,191,36,0.25);
+  padding: 2px 9px;
   border-radius: 12px;
   width: max-content;
+  letter-spacing: 0.3px;
+}
+
+/* Animated equalizer bars for "now playing" */
+.eq-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.eq-bar {
+  width: 3px;
+  border-radius: 2px;
+  background: var(--gold);
+  animation: eq 0.8s ease-in-out infinite alternate;
+}
+
+.eq-bar:nth-child(1) { height: 6px;  animation-delay: 0s;    animation-duration: 0.6s; }
+.eq-bar:nth-child(2) { height: 10px; animation-delay: 0.15s; animation-duration: 0.8s; }
+.eq-bar:nth-child(3) { height: 7px;  animation-delay: 0.3s;  animation-duration: 0.7s; }
+
+@keyframes eq {
+  from { transform: scaleY(0.4); }
+  to   { transform: scaleY(1); }
 }

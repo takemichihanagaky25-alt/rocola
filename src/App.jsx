@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Music, Tv, Smartphone } from 'lucide-react'
+import { Music, Tv, Smartphone, ChevronLeft } from 'lucide-react'
 import Search from './components/Search'
 import Player from './components/Player'
 import QueueList from './components/QueueList'
@@ -12,6 +12,7 @@ function App() {
   const [tvAuthenticated, setTvAuthenticated] = useState(false); // login TV
   const [queue, setQueue] = useState([]);
   const [currentSong, setCurrentSong] = useState(null);
+  const [supabaseError, setSupabaseError] = useState(false);
 
   const fetchQueue = async () => {
     const { data, error } = await supabase
@@ -22,7 +23,9 @@ function App() {
     
     if (error) {
       console.error('Error fetching queue:', error);
+      setSupabaseError(true);
     } else {
+      setSupabaseError(false);
       setQueue(data);
       if (data.length > 0) {
         setCurrentSong(data[0]);
@@ -85,29 +88,51 @@ function App() {
     return (
       <div className="select-screen">
         <div className="select-logo">
-          <Music size={56} />
+          <div className="logo-icon-wrap">
+            <Music size={48} />
+          </div>
           <h1>Rocola Billar</h1>
           <p>Selecciona cómo deseas continuar</p>
         </div>
+
+        {supabaseError && (
+          <div className="supabase-error-banner">
+            ⚠️ No se puede conectar a la base de datos. El proyecto de Supabase puede estar pausado.
+            <a href="https://supabase.com/dashboard" target="_blank" rel="noreferrer">Reactivarlo aquí →</a>
+          </div>
+        )}
+
         <div className="select-buttons">
-          <button className="mode-btn tv-btn" onClick={() => { setTvAuthenticated(false); setMode('tv'); }}>
-            <Tv size={48} />
+          <button
+            className="mode-btn tv-btn"
+            onClick={() => { setTvAuthenticated(false); setMode('tv'); }}
+          >
+            <div className="mode-btn-icon">
+              <Tv size={36} />
+            </div>
             <span className="mode-btn-title">Modo TV</span>
             <span className="mode-btn-desc">Pantalla principal del local</span>
           </button>
-          <button className="mode-btn cliente-btn" onClick={() => setMode('cliente')}>
-            <Smartphone size={48} />
+
+          <button
+            className="mode-btn cliente-btn"
+            onClick={() => setMode('cliente')}
+          >
+            <div className="mode-btn-icon">
+              <Smartphone size={36} />
+            </div>
             <span className="mode-btn-title">Modo Cliente</span>
             <span className="mode-btn-desc">Agrega canciones a la cola</span>
           </button>
         </div>
+
+        <p className="select-footer">ROCOLA BILLAR — SISTEMA DE JUKEBOX</p>
       </div>
     );
   }
 
   // ── MODO TV ────────────────────────────────────────────────────────
   if (mode === 'tv') {
-    // Mostrar login si aún no está autenticado
     if (!tvAuthenticated) {
       return <TvLogin onSuccess={() => setTvAuthenticated(true)} />;
     }
@@ -115,22 +140,25 @@ function App() {
     return (
       <div className="app-container">
         <header className="header">
-          <button className="back-btn" onClick={() => { setTvAuthenticated(false); setMode(null); }}>← Volver</button>
+          <button className="back-btn" onClick={() => { setTvAuthenticated(false); setMode(null); }}>
+            <ChevronLeft size={16} /> Volver
+          </button>
           <h1>
-            <Music size={40} />
+            <Music size={36} />
             Rocola Billar <span className="mode-badge tv-badge">📺 Pantalla Principal</span>
           </h1>
-          <p style={{ color: 'var(--text-muted)' }}>Reproduciendo música en vivo</p>
+          <p>Reproduciendo música en vivo</p>
         </header>
+
         <main className="main-content">
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '20px' }}>
-            <div style={{ border: '1px solid var(--surface-color)', backgroundColor: 'var(--surface-color)', borderRadius: '12px', padding: '20px' }}>
-              <h2 style={{ marginBottom: '15px' }}>Reproductor</h2>
+          <div style={{ flex: '1.4', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            <div className="panel-card" style={{ flex: 1 }}>
+              <h2 className="section-title-tv">Reproductor</h2>
               <Player currentSong={currentSong} onEnd={handleSongEnd} />
             </div>
           </div>
-          <div style={{ flex: 1, border: '1px solid var(--surface-color)', backgroundColor: 'var(--surface-color)', borderRadius: '12px', padding: '20px' }}>
-            <h2 style={{ marginBottom: '15px' }}>Cola de Reproducción</h2>
+          <div className="panel-card" style={{ flex: 1 }}>
+            <h2 className="section-title-gold">Cola de Reproducción</h2>
             <QueueList queue={queue} />
           </div>
         </main>
@@ -142,21 +170,25 @@ function App() {
   return (
     <div className="app-container">
       <header className="header">
+        <button className="back-btn" onClick={() => setMode(null)}>
+          <ChevronLeft size={16} /> Volver
+        </button>
         <h1>
-          <Music size={40} />
+          <Music size={36} />
           Rocola Billar <span className="mode-badge cliente-badge">🎵 Agrega tu canción</span>
         </h1>
-        <p style={{ color: 'var(--text-muted)' }}>Busca y agrega tu música favorita a la cola</p>
+        <p>Busca y agrega tu música favorita a la cola</p>
       </header>
+
       <main className="main-content">
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          <div style={{ border: '1px solid var(--surface-color)', backgroundColor: 'var(--surface-color)', borderRadius: '12px', padding: '20px', flex: 1 }}>
-            <h2 style={{ marginBottom: '15px' }}>Buscador de Canciones</h2>
+        <div style={{ flex: '1.4', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          <div className="panel-card" style={{ flex: 1 }}>
+            <h2>Buscador de Canciones</h2>
             <Search onAddSong={handleAddSong} />
           </div>
         </div>
-        <div style={{ flex: 1, border: '1px solid var(--surface-color)', backgroundColor: 'var(--surface-color)', borderRadius: '12px', padding: '20px' }}>
-          <h2 style={{ marginBottom: '15px' }}>Cola de Reproducción</h2>
+        <div className="panel-card" style={{ flex: 1 }}>
+          <h2 className="section-title-gold">Cola de Reproducción</h2>
           <QueueList queue={queue} />
         </div>
       </main>
