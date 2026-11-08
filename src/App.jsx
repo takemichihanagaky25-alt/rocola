@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Music, Tv, Smartphone, ChevronLeft } from 'lucide-react'
 import Search from './components/Search'
 import Player from './components/Player'
@@ -13,8 +13,12 @@ function App() {
   const [queue, setQueue] = useState([]);
   const [currentSong, setCurrentSong] = useState(null);
   const [supabaseError, setSupabaseError] = useState(false);
+  const queueRef = useRef([]);
+  const completedSongIds = useRef(new Set());
+  const queueRequestId = useRef(0);
 
   const fetchQueue = async () => {
+    const requestId = ++queueRequestId.current;
     const { data, error } = await supabase
       .from('queue')
       .select('*')
@@ -23,15 +27,16 @@ function App() {
     
     if (error) {
       console.error('Error fetching queue:', error);
-      setSupabaseError(true);
+      if (requestId === queueRequestId.current) setSupabaseError(true);
     } else {
+      // Realtime y el polling pueden responder fuera de orden. Descarta
+      // respuestas viejas y nunca reincorpora una canción ya finalizada.
+      if (requestId !== queueRequestId.current) return;
       setSupabaseError(false);
-      setQueue(data);
-      if (data.length > 0) {
-        setCurrentSong(data[0]);
-      } else {
-        setCurrentSong(null);
-      }
+      const pendingSongs = data.filter(song => !completedSongIds.current.has(song.id));
+      queueRef.current = pendingSongs;
+      setQueue(pendingSongs);
+      setCurrentSong(pendingSongs[0] ?? null);
     }
   };
 
@@ -78,13 +83,27 @@ function App() {
   };
 
   const handleSongEnd = async (id) => {
+    // El reproductor puede notificar ENDED y onError casi juntos.
+    if (completedSongIds.current.has(id)) return;
+    completedSongIds.current.add(id);
+
+    // Avanzar en pantalla de inmediato, sin esperar Realtime ni el polling.
+    const nextQueue = queueRef.current.filter(song => song.id !== id);
+    queueRef.current = nextQueue;
+    setQueue(nextQueue);
+    setCurrentSong(nextQueue[0] ?? null);
+
     const { error } = await supabase
       .from('queue')
       .update({ played: true })
-      .eq('id', id);
+      .eq('id', id)
+      .eq('played', false);
 
     if (error) {
       console.error('Error updating song status:', error);
+      // Mantener la TV sincronizada con el servidor si el cambio falló.
+      completedSongIds.current.delete(id);
+      await fetchQueue();
     }
   };
 

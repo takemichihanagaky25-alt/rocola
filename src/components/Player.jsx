@@ -2,10 +2,12 @@ import React, { useRef, useEffect } from 'react';
 import YouTube from 'react-youtube';
 
 // Si un video no arranca en este tiempo (ms), se salta automáticamente
-const SKIP_TIMEOUT_MS = 8000;
+// La carga puede tardar varios segundos en televisores o conexiones lentas.
+const SKIP_TIMEOUT_MS = 20000;
 
 export default function Player({ currentSong, onEnd }) {
   const skipTimer = useRef(null);
+  const handledSongId = useRef(null);
 
   const clearSkipTimer = () => {
     if (skipTimer.current) {
@@ -30,7 +32,8 @@ export default function Player({ currentSong, onEnd }) {
 
   const handleSkip = () => {
     clearSkipTimer();
-    if (onEnd && currentSong) {
+    if (onEnd && currentSong && handledSongId.current !== currentSong.id) {
+      handledSongId.current = currentSong.id;
       onEnd(currentSong.id);
     }
   };
@@ -45,13 +48,9 @@ export default function Player({ currentSong, onEnd }) {
 
   // El video empezó a reproducirse → cancelamos el timeout de seguridad
   const handleReady = (event) => {
-    // pequeño delay para esperar que realmente arranque
-    setTimeout(() => {
-      const state = event.target.getPlayerState();
-      // -1 = no iniciado, 3 = buffering => podría quedarse trabado
-      if (state === -1 || state === 3) return; // aún cargando, timeout sigue activo
-      clearSkipTimer(); // está reproduciendo (1) → OK
-    }, 2000);
+    // Si autoplay fue bloqueado, deja visible el reproductor para que el usuario
+    // lo inicie; no confundas el estado pausado con reproducción activa.
+    if (event.target.getPlayerState() === 1) clearSkipTimer();
   };
 
   const handlePlay = () => {
@@ -60,10 +59,7 @@ export default function Player({ currentSong, onEnd }) {
   };
 
   const handleEnd = () => {
-    clearSkipTimer();
-    if (onEnd && currentSong) {
-      onEnd(currentSong.id);
-    }
+    handleSkip();
   };
 
   // onError o video bloqueado/no disponible → saltar al siguiente
@@ -83,6 +79,10 @@ export default function Player({ currentSong, onEnd }) {
           onPlay={handlePlay}
           onEnd={handleEnd}
           onError={handleError}
+          onStateChange={(event) => {
+            if (event.data === 0) handleEnd();
+            if (event.data === 1) handlePlay();
+          }}
         />
       ) : (
         <div style={{ height: '390px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)' }}>
