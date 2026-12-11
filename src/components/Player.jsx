@@ -1,13 +1,23 @@
 import React, { useRef, useEffect } from 'react';
 import YouTube from 'react-youtube';
 
-// Si un video no arranca en este tiempo (ms), se salta automáticamente
-// La carga puede tardar varios segundos en televisores o conexiones lentas.
+// Si un video falla al cargar, se salta automáticamente tras este margen.
 const SKIP_TIMEOUT_MS = 20000;
 
 export default function Player({ currentSong, onEnd }) {
   const skipTimer = useRef(null);
   const handledSongId = useRef(null);
+  const playerRef = useRef(null);
+  const playerReady = useRef(false);
+  const initialVideoId = useRef(null);
+  const loadedVideoId = useRef(null);
+  const currentVideoId = currentSong?.video_id;
+
+  // Keep one YouTube iframe alive for the whole queue. Remounting it for every
+  // track can make browser autoplay rules require another user click.
+  if (currentSong && !initialVideoId.current) {
+    initialVideoId.current = currentSong.video_id;
+  }
 
   const clearSkipTimer = () => {
     if (skipTimer.current) {
@@ -30,6 +40,18 @@ export default function Player({ currentSong, onEnd }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentSong?.id]);
 
+  // Load the next track through the existing iframe so playback continues
+  // automatically after the previous video ends.
+  useEffect(() => {
+    if (!playerReady.current || !currentVideoId || loadedVideoId.current === currentVideoId) return;
+
+    const player = playerRef.current?.getInternalPlayer();
+    if (!player) return;
+
+    loadedVideoId.current = currentVideoId;
+    player.loadVideoById(currentVideoId);
+  }, [currentVideoId]);
+
   const handleSkip = () => {
     clearSkipTimer();
     if (onEnd && currentSong && handledSongId.current !== currentSong.id) {
@@ -48,8 +70,15 @@ export default function Player({ currentSong, onEnd }) {
 
   // El video empezó a reproducirse → cancelamos el timeout de seguridad
   const handleReady = (event) => {
-    // Si autoplay fue bloqueado, deja visible el reproductor para que el usuario
-    // lo inicie; no confundas el estado pausado con reproducción activa.
+    playerReady.current = true;
+    loadedVideoId.current = initialVideoId.current;
+
+    // A queue update may arrive while the iframe is still initializing.
+    if (currentSong && currentSong.video_id !== initialVideoId.current) {
+      loadedVideoId.current = currentSong.video_id;
+      event.target.loadVideoById(currentSong.video_id);
+    }
+
     if (event.target.getPlayerState() === 1) clearSkipTimer();
   };
 
@@ -70,11 +99,12 @@ export default function Player({ currentSong, onEnd }) {
 
   return (
     <div style={{ width: '100%', borderRadius: '12px', overflow: 'hidden', backgroundColor: '#000' }}>
-      {currentSong ? (
+      {initialVideoId.current ? (
         <YouTube
-          key={currentSong.video_id}
-          videoId={currentSong.video_id}
+          ref={playerRef}
+          videoId={initialVideoId.current}
           opts={opts}
+          style={{ display: currentSong ? 'block' : 'none' }}
           onReady={handleReady}
           onPlay={handlePlay}
           onEnd={handleEnd}
